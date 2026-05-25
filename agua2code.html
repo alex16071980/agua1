@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Material Manager + Data</title>
+    <style>
+        /* Fundo com gradiente vibrante */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+
+        /* Container Principal 3D */
+        .app-container {
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            width: 95%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        /* Painel Digital (Relógio e Data) */
+        .painel-tempo {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 3px 3px 10px rgba(0,0,0,0.8);
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+
+        #relogio {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #00ffcc;
+            text-shadow: 0 0 15px #00ffcc;
+            line-height: 1;
+        }
+
+        #data {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-top: 5px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            opacity: 0.9;
+        }
+
+        .campo-grupo {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: #fdbb2d;
+        }
+
+        /* Estilo 3D para Inputs */
+        select, input {
+            background: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #333;
+            box-shadow: 4px 4px 0px #000;
+            outline: none;
+            transition: 0.1s;
+        }
+
+        .linha-material {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        /* Janela de Material */
+        .select-material {
+            flex: 1;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        /* Janela de Dígitos (Pequena) */
+        .input-digitos {
+            width: 55px;
+            height: 45px;
+            text-align: center;
+            font-weight: bold;
+            color: #ff0055;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        select:active, input:focus {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        /* Botões 3D Vibrantes */
+        .botoes-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 900;
+            text-transform: uppercase;
+            transition: all 0.1s;
+        }
+
+        .btn-compartilhar {
+            background: #39ff14;
+            color: #004d00;
+            box-shadow: 0 6px 0 #28b80e;
+        }
+
+        .btn-compartilhar:active {
+            box-shadow: 0 1px 0 #28b80e;
+            transform: translateY(5px);
+        }
+
+        .btn-limpar {
+            background: #ff0055;
+            color: white;
+            box-shadow: 0 6px 0 #a30036;
+        }
+
+        .btn-limpar:active {
+            box-shadow: 0 1px 0 #a30036;
+            transform: translateY(5px);
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Painel de Tempo (Relógio + Data) -->
+    <div class="painel-tempo">
+        <div id="relogio">00:00:00</div>
+        <div id="data">00/00/0000</div>
+    </div>
+
+    <!-- Nome do Responsável -->
+    <div class="campo-grupo">
+        <label>👤 Responsável</label>
+        <select id="nomeResponsavel" style="width: 100%; padding: 12px;">
+            <option value="">Selecione...</option>
+            <option value="Marlon">MARLON</option>
+            <option value="Flavianyl">FLAVIANYL</option>
+        </select>
+    </div>
+
+    <hr>
+    <label>📦 Materiais e Quantidade</label>
+
+    <div id="lista-materiais">
+        <!-- Linha 1 -->
+        <div class="linha-material">
+            <select class="select-material">
+                <option value="">Escolha o material...</option>
+                <option value="Maderite grande">Maderite grande</option>
+                <option value="Maderite pequeno">Maderite pequeno</option>
+                <option value="Chapatex">Chapatex</option>
+                <option value="Retalho">Retalho</option>
+            </select>
+            <input type="text" class="input-digitos" maxlength="2" placeholder="00" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+        </div>
+
+        <!-- Linha 2 -->
+        <div class="linha-material">
+            <select class="select-material">
+                <option value="">Escolha o material...</option>
+                <option value="Maderite grande">Maderite grande</option>
+                <option value="Maderite pequeno">Maderite pequeno</option>
+                <option value="Chapatex">Chapatex</option>
+                <option value="Retalho">Retalho</option>
+            </select>
+            <input type="text" class="input-digitos" maxlength="2" placeholder="00" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+        </div>
+
+        <!-- Linha 3 -->
+        <div class="linha-material">
+            <select class="select-material">
+                <option value="">Escolha o material...</option>
+                <option value="Maderite grande">Maderite grande</option>
+                <option value="Maderite pequeno">Maderite pequeno</option>
+                <option value="Chapatex">Chapatex</option>
+                <option value="Retalho">Retalho</option>
+            </select>
+            <input type="text" class="input-digitos" maxlength="2" placeholder="00" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+        </div>
+
+        <!-- Linha 4 -->
+        <div class="linha-material">
+            <select class="select-material">
+                <option value="">Escolha o material...</option>
+                <option value="Maderite grande">Maderite grande</option>
+                <option value="Maderite pequeno">Maderite pequeno</option>
+                <option value="Chapatex">Chapatex</option>
+                <option value="Retalho">Retalho</option>
+            </select>
+            <input type="text" class="input-digitos" maxlength="2" placeholder="00" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+        </div>
+    </div>
+
+    <!-- Botões -->
+    <div class="botoes-container">
+        <button class="btn-compartilhar" onclick="compartilhar()">🚀 Enviar</button>
+        <button class="btn-limpar" onclick="limpar()">🗑️ Limpar</button>
+    </div>
+</div>
+
+<script>
+    // Função para atualizar Relógio e Data
+    function atualizarTempo() {
+        const agora = new Date();
+        
+        // Relógio
+        const h = String(agora.getHours()).padStart(2, '0');
+        const m = String(agora.getMinutes()).padStart(2, '0');
+        const s = String(agora.getSeconds()).padStart(2, '0');
+        document.getElementById('relogio').textContent = `${h}:${m}:${s}`;
+        
+        // Data
+        const dia = String(agora.getDate()).padStart(2, '0');
+        const mes = String(agora.getMonth() + 1).padStart(2, '0');
+        const ano = agora.getFullYear();
+        document.getElementById('data').textContent = `${dia}/${mes}/${ano}`;
+    }
+    
+    setInterval(atualizarTempo, 1000);
+    atualizarTempo();
+
+    // Função Limpar
+    function limpar() {
+        document.getElementById('nomeResponsavel').value = "";
+        document.querySelectorAll('.select-material').forEach(s => s.value = "");
+        document.querySelectorAll('.input-digitos').forEach(i => i.value = "");
+    }
+
+    // Função Compartilhar
+    function compartilhar() {
+        const nome = document.getElementById('nomeResponsavel').value || "Não informado";
+        const hora = document.getElementById('relogio').textContent;
+        const data = document.getElementById('data').textContent;
+        
+        let msg = `📋 *REGISTRO DE MATERIAIS*\n\n`;
+        msg += `📅 *Data:* ${data}\n`;
+        msg += `⏰ *Hora:* ${hora}\n`;
+        msg += `👤 *Responsável:* ${nome}\n`;
+        msg += `----------------------------\n`;
+
+        const selects = document.querySelectorAll('.select-material');
+        const inputs = document.querySelectorAll('.input-digitos');
+
+        let temDados = false;
+        selects.forEach((sel, i) => {
+            if (sel.value && inputs[i].value) {
+                msg += `📦 *${sel.value}:* ${inputs[i].value}\n`;
+                temDados = true;
+            }
+        });
+
+        if (!temDados && nome === "Não informado") {
+            alert("Por favor, preencha os dados antes de enviar.");
+            return;
+        }
+
+        if (navigator.share) {
+            navigator.share({
+                title: 'Relatório de Produção',
+                text: msg
+            });
+        } else {
+            alert("Dados prontos para copiar:\n\n" + msg);
+        }
+    }
+</script>
+
+</body>
+</html>
